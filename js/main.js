@@ -2,7 +2,7 @@
 const lang=document.documentElement.lang==='en'?'en':'he';
 
 const L=(he,en)=>lang==='en'?en:he;
-const KINDS={doco:['דוקו','Docu'],scripted:['מתוסרט','Scripted'],oncamera:['און קאמרה','On camera'],promo:['פרומו','Promo'],audio:['פודקאסטים ורדיו','Podcasts & radio']};
+const KINDS={doco:['דוקו','Docu'],scripted:['מתוסרט','Sketches'],oncamera:['און קאמרה','On camera'],promo:['פרומו','Promo'],audio:['פודקאסטים ורדיו','Podcasts & radio']};
 const ORDER=Object.keys(KINDS);
 /* the first works shown under "הכל" (in this order), then everything else by genre */
 const FEATURED=['dPL7OrazVGw','ECtKswTCMog','H4aGqiXSyHM','ASVu9JXJBBc','A8Bx1oX_Tls','Y2JkuJQf6wQ','7bj1FphLXR4','SmJgRgJIQyE','s7zHZhwwa4k'];
