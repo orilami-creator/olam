@@ -81,10 +81,11 @@ const loc=w=>lang==='en'?{t:ENT[w.i][0],d:ENT[w.i][1],c:w.c.split(' | ').map(x=>
 const CASES=[3,4,5];
 /* thumbnails per YouTube id: images/thumbs/<name>-480|960.webp (+ .jpg fallback) */
 const THUMBS={'dPL7OrazVGw':'rotem','D3igZF82xqc':'mothers','26YPxgVhWHA':'solica','dgCvfAUChp8':'khanyunis2','H4aGqiXSyHM':'taiga','A8Bx1oX_Tls':'beitar','ECtKswTCMog':'priest','SDehhNoGnCc':'austria','3DyWmEZj5ww':'haredi','SWNimXa5VVQ':'oraita','HDm-RX-XSmU':'moran','bPlpKjMCzfw':'hanna','Y2JkuJQf6wQ':'mensday','ASVu9JXJBBc':'benyehuda','7bj1FphLXR4':'november','SmJgRgJIQyE':'hive','s7zHZhwwa4k':'mundial','tw7QVt88N44':'farewell','2F-gCksMRdY':'massage3','d8nl7FoIrKs':'plagues','ODbxRt-jGAk':'intervention','8Fe0RkiWvkw':'japanese','5-gH_q7OWbU':'y2k','2EUEoh2fywM':'monster','PwqSX5168x0':'home2','XrSV1HlLrpw':'comedybox','KPQhVAbs-ug':'remember2','7xqLVI5d7aQ':'moriah','https://open.spotify.com/episode/68VsX7Rmlx4GBbswowqpzL':'tzinovitz','https://omny.fm/shows/mizadimandmarathons88/61dd2fe8-7342-472d-bcfb-b0b800f9c82d':'nova','https://open.spotify.com/episode/5aM3qYoLm5ojOycu0wAESO':'nowtalking'};
+const PREVIEWS=['rotem','november','mensday','beitar','monster','farewell','solica'];
 const BASE=lang==='en'?'../':'';
 const vid=w=>(w.m.url.match(/v=([\w-]+)/)||[])[1]||w.m.url;
 const thumb=(w,t)=>{const n=THUMBS[vid(w)];if(!n)return '';const p=BASE+'images/thumbs/'+n;
-  return '<picture class="thumb"><source type="image/webp" srcset="'+p+'-480.webp 480w, '+p+'-960.webp 960w" sizes="(max-width: 600px) 92vw, (max-width: 860px) 46vw, 400px"><img src="'+p+'-480.jpg" srcset="'+p+'-480.jpg 480w, '+p+'-960.jpg 960w" sizes="(max-width: 600px) 92vw, (max-width: 860px) 46vw, 400px" alt="'+esc(t)+'" width="480" height="300" loading="lazy" decoding="async" onerror="var c=this.closest(\'.card\');c&&c.classList.remove(\'has-thumb\');this.parentNode.remove()"></picture>'};
+  return '<picture class="thumb"><source type="image/webp" srcset="'+p+'-480.webp 480w, '+p+'-960.webp 960w" sizes="(max-width: 600px) 92vw, (max-width: 860px) 46vw, 400px"><img src="'+p+'-480.jpg" srcset="'+p+'-480.jpg 480w, '+p+'-960.jpg 960w" sizes="(max-width: 600px) 92vw, (max-width: 860px) 46vw, 400px" alt="'+esc(t)+'" width="480" height="300" loading="lazy" decoding="async" onerror="var c=this.closest(\'.card\');c&&c.classList.remove(\'has-thumb\');this.parentNode.remove()"></picture>'+(PREVIEWS.includes(n)?'<span class="prev" aria-hidden="true"><video muted playsinline loop preload="none" disablepictureinpicture tabindex="-1" data-src="'+BASE+'videos/previews/'+n+'.mp4"></video></span>':'')};
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const FW=()=>L('←','→');
 let canEmbed=false;try{canEmbed=window.top===window.self}catch(e){}
@@ -179,6 +180,16 @@ function render(){
   moreBtn.textContent=L('הצגת כל העבודות','Show all work')+' ('+list.length+') ↓';
   grid.innerHTML=vis.map((w,n)=>{const x=loc(w);return '<div role="button" tabindex="0" class="card rv k-'+w.k+(THUMBS[vid(w)]?' has-thumb':'')+'" style="--d:'+((n%3)*.08)+'s" data-i="'+w.i+'" data-href="'+esc(w.m.url)+'"><div class="shot">'+thumb(w,x.t)+''+(w.k==='audio'?'':'<span class="play" aria-hidden="true">▶</span>')+''+(w.k==='audio'?'<span class="aud" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></span>':'')+'<h3>'+esc(x.t)+'</h3></div><div class="meta"><b>'+esc(x.c)+'</b><span>'+esc(x.roles.join(' | '))+'</span></div></div>'}).join('');
   watch(grid.querySelectorAll('.rv'));
+}
+/* hover previews: desktop mouse only, self-hosted clips, loaded on first hover */
+const canHover=matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+const stopPrev=c=>{const v=c&&c.querySelector('.prev video');if(!v)return;c.classList.remove('previewing');v.pause()};
+if(canHover){
+  grid.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const c=e.target.closest('.card');if(!c||c.contains(e.relatedTarget))return;const v=c.querySelector('.prev video');if(!v)return;
+    if(!v.src){v.src=v.dataset.src;v.addEventListener('playing',()=>{if(c.matches(':hover'))c.classList.add('previewing')})}
+    try{v.currentTime=0}catch(_){}const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{});if(v.readyState>2)c.classList.add('previewing')});
+  grid.addEventListener('pointerout',e=>{const c=e.target.closest('.card');if(!c||c.contains(e.relatedTarget))return;stopPrev(c)});
+  grid.addEventListener('click',e=>stopPrev(e.target.closest('.card')));
 }
 chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;filter=b.dataset.f;showAll=false;b.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});chips.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));render()});
 grid.addEventListener('click',e=>{const b=e.target.closest('.card');if(b){e.preventDefault();open(+b.dataset.i,list)}});
