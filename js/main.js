@@ -173,14 +173,14 @@ const LIMIT=()=>innerWidth<=600?6:innerWidth<=860?8:9;
 const chips=document.getElementById('chips'),grid=document.getElementById('grid');
 function renderChips(){
   const data=[['all',L('הכל','All'),W.length]].concat(Object.keys(KINDS).map(k=>[k,K(k),W.filter(w=>w.k===k).length]));
-  chips.innerHTML=data.map(c=>'<button class="chip" data-f="'+c[0]+'" aria-pressed="'+(c[0]===filter)+'">'+c[1]+'<small>'+c[2]+'</small></button>').join('');
+  chips.innerHTML=data.map(c=>'<button class="chip" data-f="'+c[0]+'" aria-pressed="'+(c[0]===filter)+'">'+c[1]+'</button>').join('');
 }
 function render(){
   list=filter==='all'?allOrder():W.filter(w=>w.k===filter);
   const vis=showAll||list.length<=LIMIT()+2?list:list.slice(0,LIMIT());
   moreBtn.hidden=vis.length===list.length;
-  moreBtn.textContent=L('הצגת כל העבודות','Show all work')+' ('+list.length+') ↓';
-  grid.innerHTML=vis.map((w,n)=>{const x=loc(w);return '<div role="button" tabindex="0" class="card rv k-'+w.k+(THUMBS[vid(w)]?' has-thumb':'')+'" style="--d:'+((n%3)*.08)+'s" data-i="'+w.i+'" data-href="'+esc(w.m.url)+'"><div class="shot">'+thumb(w,x.t)+''+(w.k==='audio'?'':'<span class="play" aria-hidden="true">▶</span>')+''+(w.k==='audio'?'<span class="aud" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></span>':'')+'<h3>'+esc(x.t)+'</h3></div><div class="meta"><b>'+esc(x.c)+'</b><span>'+esc(x.roles.join(' | '))+'</span></div></div>'}).join('');
+  moreBtn.textContent=L('הצגת כל העבודות','Show all work')+' ↓';
+  grid.innerHTML=vis.map((w,n)=>{const x=loc(w);return '<div role="button" tabindex="0" class="card rv k-'+w.k+(THUMBS[vid(w)]?' has-thumb':'')+'" style="--d:'+((n%3)*.08)+'s" data-i="'+w.i+'" data-href="'+esc(w.m.url)+'"><div class="shot">'+thumb(w,x.t)+''+(w.k==='audio'?'':'<span class="play" aria-hidden="true">▶</span>')+''+(w.k==='audio'?'<span class="aud" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></span>':'')+'<span class="kpill">'+K(w.k)+'</span></div><div class="info"><span class="client">'+esc(x.c)+'</span><h3>'+esc(x.t)+'</h3><div class="row"><span class="roles">'+esc(x.roles.join(' | '))+'</span><span class="watch">'+L('לצפייה ←','Watch →')+'</span></div></div></div>'}).join('');
   watch(grid.querySelectorAll('.rv'));
 }
 /* hover previews: desktop mouse only, self-hosted clips, loaded on first hover */
