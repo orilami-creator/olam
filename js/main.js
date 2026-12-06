@@ -312,3 +312,6 @@ if(cv&&cv.dataset.src&&cs&&ct&&'IntersectionObserver' in window){
   cv.addEventListener('play',sync);cv.addEventListener('pause',sync);sync();
   ct.addEventListener('click',()=>{if(cv.paused){paused=false;play()}else{paused=true;cv.pause()}});
 }}
+
+/* language switcher dropdown */
+document.querySelectorAll('.lsw').forEach(w=>{const b=w.querySelector('.lsw-b'),m=w.querySelector('.lsw-menu');const set=o=>{b.setAttribute('aria-expanded',o);m.hidden=!o};b.addEventListener('click',e=>{e.stopPropagation();set(m.hidden)});document.addEventListener('click',e=>{if(!w.contains(e.target))set(false)});w.addEventListener('keydown',e=>{if(e.key==='Escape'){set(false);b.focus()}})});
