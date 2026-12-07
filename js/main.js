@@ -338,3 +338,18 @@ const lbl=()=>{if(fine.matches){ph.setAttribute('role','button');ph.setAttribute
 lbl();fine.addEventListener&&fine.addEventListener('change',lbl);
 ph.addEventListener('click',async e=>{if(!fine.matches)return;e.preventDefault();if(!ph.classList.contains('open')){measure();ph.classList.add('open');if(live)live.textContent=num;lbl();return}try{await navigator.clipboard.writeText(num);ok.textContent=he?'הועתק ✓':'Copied ✓';ph.classList.add('copied');if(live)live.textContent=ok.textContent;clearTimeout(ph._k);ph._k=setTimeout(()=>ph.classList.remove('copied'),1600)}catch(_){}});
 ph.addEventListener('keydown',e=>{if(fine.matches&&e.key===' '){e.preventDefault();ph.click()}})}}
+
+/* sticky genre strip, phones (Dec 2026) */
+(()=>{const dock=document.getElementById('chipsDock');if(!dock)return;
+  const bar=document.querySelector('.bar'),mq=matchMedia('(max-width:600px)'),bh=()=>bar?bar.offsetHeight:65;
+  const sen=document.createElement('div');sen.setAttribute('aria-hidden','true');sen.style.cssText='height:1px;margin-top:-1px;pointer-events:none';dock.before(sen);
+  let on=false,tk=false;const check=()=>{tk=false;const st=mq.matches&&sen.getBoundingClientRect().top<bh()-.5;if(st!==on){on=st;dock.classList.toggle('stuck',st)}};
+  const req2=()=>{if(!tk){tk=true;requestAnimationFrame(check)}};
+  const arm=()=>{document.documentElement.style.setProperty('--barh',bh()+'px');req2()};
+  arm();addEventListener('scroll',req2,{passive:true});addEventListener('resize',arm);if(mq.addEventListener)mq.addEventListener('change',arm);
+  /* picking a genre while pinned: glide back to the top of the results */
+  chips.addEventListener('click',e=>{if(!e.target.closest('.chip')||!dock.classList.contains('stuck'))return;
+    requestAnimationFrame(()=>{const top=Math.max(0,sen.getBoundingClientRect().top+scrollY-bh());if(scrollY-top<4)return;
+      const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+      scrollTo({top,behavior:rm?'auto':'smooth'})})});
+})();
