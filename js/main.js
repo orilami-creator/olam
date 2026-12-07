@@ -182,14 +182,28 @@ function render(){
   moreBtn.textContent=L('הצגת כל העבודות','Show all work')+' ↓';
   grid.innerHTML=vis.map((w,n)=>{const x=loc(w);return '<div role="button" tabindex="0" class="card rv k-'+w.k+(THUMBS[vid(w)]?' has-thumb':'')+'" style="--d:'+((n%3)*.08)+'s" data-i="'+w.i+'" data-href="'+esc(w.m.url)+'"><div class="shot">'+thumb(w,x.t)+''+(w.k==='audio'?'':'<span class="play" aria-hidden="true">▶</span>')+''+(w.k==='audio'?'<span class="aud" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></span>':'')+'<span class="kpill">'+K(w.k)+'</span></div><div class="info"><span class="client">'+esc(x.c)+'</span><h3>'+esc(x.t)+'</h3><div class="row"><span class="roles">'+esc(x.roles.join(' | '))+'</span><span class="watch">'+L('לצפייה ←','Watch →')+'</span></div></div></div>'}).join('');
   watch(grid.querySelectorAll('.rv'));
+  if(warmPrev)warmPrev();
 }
-/* hover previews: desktop mouse only, self-hosted clips, loaded on first hover */
+/* hover previews: desktop mouse only, self-hosted clips. Clips preload as their cards near the viewport,
+   are rewound while hidden, and fade in only once a frame is actually playing, so every card starts with the same delay. */
+var warmPrev;
 const canHover=matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
-const stopPrev=c=>{const v=c&&c.querySelector('.prev video');if(!v)return;c.classList.remove('previewing');v.pause()};
+const loadPrev=v=>{if(v.src)return;v.preload='auto';v.src=v.dataset.src;v.load()};
+const showPrev=(c,v)=>{const go=()=>{if(c.matches(':hover')&&!v.paused)c.classList.add('previewing')};
+  if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(go);else v.addEventListener('playing',go,{once:true})};
+const stopPrev=c=>{const v=c&&c.querySelector('.prev video');if(!v)return;c.classList.remove('previewing');v.pause();
+  clearTimeout(v._r);v._r=setTimeout(()=>{if(v.paused&&v.currentTime>0){try{v.currentTime=0}catch(_){}}},400)};
 if(canHover){
+  const near='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){loadPrev(e.target);near.unobserve(e.target)}}),{rootMargin:'300px 0px'}):null;
+  warmPrev=()=>{if(near)near.disconnect();grid.querySelectorAll('.prev video').forEach(v=>near?near.observe(v):loadPrev(v))};
+  /* once a card is really on screen, play the hidden clip for a moment so the browser has its decoder ready before the hover */
+  const prime=v=>{if(v._p||v.closest('.previewing'))return;v._p=1;const p=v.play();if(p&&p.then)p.then(()=>{if(!v.closest('.previewing')){v.pause();try{v.currentTime=0}catch(_){}}}).catch(()=>{v._p=0})};
+  const seen='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const v=e.target;seen.unobserve(v);loadPrev(v);if(v.readyState>=2)prime(v);else v.addEventListener('loadeddata',()=>prime(v),{once:true})}}),{threshold:.5}):null;
+  const warm0=warmPrev;warmPrev=()=>{warm0();if(seen){seen.disconnect();grid.querySelectorAll('.prev video').forEach(v=>seen.observe(v))}};
+  warmPrev();
   grid.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const c=e.target.closest('.card');if(!c||c.contains(e.relatedTarget))return;const v=c.querySelector('.prev video');if(!v)return;
-    if(!v.src){v.src=v.dataset.src;v.addEventListener('playing',()=>{if(c.matches(':hover'))c.classList.add('previewing')})}
-    try{v.currentTime=0}catch(_){}const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{});if(v.readyState>2)c.classList.add('previewing')});
+    loadPrev(v);clearTimeout(v._r);if(v.currentTime>0){try{v.currentTime=0}catch(_){}}
+    showPrev(c,v);const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{})});
   grid.addEventListener('pointerout',e=>{const c=e.target.closest('.card');if(!c||c.contains(e.relatedTarget))return;stopPrev(c)});
   grid.addEventListener('click',e=>stopPrev(e.target.closest('.card')));
 }
