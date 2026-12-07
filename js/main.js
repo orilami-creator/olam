@@ -315,3 +315,12 @@ if(cv&&cv.dataset.src&&cs&&ct&&'IntersectionObserver' in window){
 
 /* language switcher dropdown */
 document.querySelectorAll('.lsw').forEach(w=>{const b=w.querySelector('.lsw-b'),m=w.querySelector('.lsw-menu');const set=o=>{b.setAttribute('aria-expanded',o);m.hidden=!o};b.addEventListener('click',e=>{e.stopPropagation();set(m.hidden)});document.addEventListener('click',e=>{if(!w.contains(e.target))set(false)});w.addEventListener('keydown',e=>{if(e.key==='Escape'){set(false);b.focus()}})});
+
+/* phone button: dial on touch devices; on desktop the button stretches into the number, then copies it */
+{const ph=document.getElementById('ph');if(ph){const n=ph.querySelector('.ph-n'),ok=ph.querySelector('.ph-ok'),live=document.querySelector('.ph-live'),num=n.textContent.trim(),he=document.documentElement.lang==='he',fine=matchMedia('(hover:hover) and (pointer:fine)');
+n.textContent='';[...num].forEach((c,i)=>{const s=document.createElement('span');s.style.setProperty('--i',i);s.textContent=c;n.appendChild(s)});
+const measure=()=>{let w=0;n.querySelectorAll('span').forEach(s=>w+=s.offsetWidth);if(w)ph.style.setProperty('--w',Math.ceil(w+48)+'px')};measure();document.fonts&&document.fonts.ready.then(measure);
+const lbl=()=>{if(fine.matches){ph.setAttribute('role','button');ph.setAttribute('aria-label',ph.classList.contains('open')?(he?'העתקת המספר ':'Copy the number ')+num:(he?'הצגת מספר הטלפון':'Show phone number'))}else{ph.removeAttribute('role');ph.setAttribute('aria-label',(he?'התקשרו אליי ':'Call me ')+num)}};
+lbl();fine.addEventListener&&fine.addEventListener('change',lbl);
+ph.addEventListener('click',async e=>{if(!fine.matches)return;e.preventDefault();if(!ph.classList.contains('open')){measure();ph.classList.add('open');if(live)live.textContent=num;lbl();return}try{await navigator.clipboard.writeText(num);ok.textContent=he?'הועתק ✓':'Copied ✓';ph.classList.add('copied');if(live)live.textContent=ok.textContent;clearTimeout(ph._k);ph._k=setTimeout(()=>ph.classList.remove('copied'),1600)}catch(_){}});
+ph.addEventListener('keydown',e=>{if(fine.matches&&e.key===' '){e.preventDefault();ph.click()}})}}
